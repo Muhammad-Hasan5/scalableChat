@@ -1,4 +1,8 @@
 import { Server } from "socket.io";
+import { Redis } from "ioredis";
+
+const pub = new Redis(process.env.REDIS_URL as string);
+const sub = new Redis(process.env.REDIS_URL as string);
 
 export class SocketServer {
   private _io: Server;
@@ -20,8 +24,15 @@ export class SocketServer {
       console.log("New socket connection established", socket.id);
       socket.on("event:message", async ({ message }: { message: string }) => {
         console.log("new message recieved", message);
+        await pub.publish("MESSAGES", JSON.stringify(message));
       });
     });
+
+    sub.on("messages", (channel: string, message: string) => {
+      if(channel === "MESSAGES"){
+        io.emit("messages", message)
+      }
+    })
   }
 
   get io() {
