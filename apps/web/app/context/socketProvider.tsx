@@ -34,12 +34,18 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     [socket]
   );
 
+  const onMessageRec = useCallback((msg: string) => {
+    console.log("From server msg received",msg);
+  }, [])
+
   useEffect(() => {
     const _socket = io("http://localhost:8000");
+    _socket.on("messages", onMessageRec)
     setSocket(_socket);
 
     return () => {
       _socket.disconnect();
+      _socket.off("messages", onMessageRec)
       setSocket(undefined);
     };
   }, []);
