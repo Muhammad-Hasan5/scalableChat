@@ -5,18 +5,23 @@ export class SocketServer {
 
   constructor() {
     console.log("Init socket.io");
-    
-    this._io = new Server();
+
+    this._io = new Server({
+      cors: {
+        allowedHeaders: ["*"],
+        origin: "*",
+      },
+    });
   }
 
-  public initListeners () {
-    const io = this._io
-    io.on("connect", async socket => {
-      console.log("New socket connection established",  socket.id);
-      socket.on("event:message", async ({message}: {message: string}) => {
+  public initListeners() {
+    const io = this._io;
+    io.on("connect", async (socket) => {
+      console.log("New socket connection established", socket.id);
+      socket.on("event:message", async ({ message }: { message: string }) => {
         console.log("new message recieved", message);
-      })
-    })
+      });
+    });
   }
 
   get io() {
