@@ -1,5 +1,5 @@
 {
-  "name": "scalableChat",
+  "name": "scalablechat",
   "private": true,
   "scripts": {
     "build": "turbo run build",
