@@ -9,6 +9,7 @@ interface SocketProviderProps {
 
 interface ISocketContext {
   sendMessage: (msg: string) => any;
+  messages: string[]
 }
 
 const socketContext = React.createContext<ISocketContext | null>(null);
@@ -23,7 +24,7 @@ export const useSocket = () => {
 
 export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   const [socket, setSocket] = useState<Socket>();
-
+  const [messages, setMessages] = useState<string[]>([])
   const sendMessage: ISocketContext["sendMessage"] = useCallback(
     (msg) => {
       console.log("send Message", msg);
@@ -36,6 +37,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
   const onMessageRec = useCallback((msg: string) => {
     console.log("From server msg received",msg);
+    const {message} = JSON.parse(msg) as {message: string}
+    setMessages(prev => [...prev, message])
   }, [])
 
   useEffect(() => {
@@ -51,7 +54,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
   }, []);
 
   return (
-    <socketContext.Provider value={{ sendMessage }}>
+    <socketContext.Provider value={{ sendMessage, messages }}>
       {children}
     </socketContext.Provider>
   );
